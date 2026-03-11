@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeZone - Editar Reporte</title>
+    <link rel="stylesheet" href="/static/CSS/registro_de_usuarios.css">
+    <link rel="stylesheet" href="/static/CSS/editar_reporte.css">
+    <link rel="stylesheet" href="/static/CSS/menu.css">
+    <style>
+        /* Cambiar el fondo blanco a negro/oscuro */
+        body {
+            background: #1a1a1a !important;
+            color: #ffffff !important;
+        }
+        
+        .form-container {
+            background: rgba(31, 41, 55, 0.9) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #ffffff !important;
+        }
+        
+        .form-group label {
+            color: #e5e7eb !important;
+        }
+        
+        .form-control {
+            background: rgba(55, 65, 81, 0.8) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: #ffffff !important;
+        }
+        
+        .form-control:focus {
+            background: rgba(55, 65, 81, 1) !important;
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+        }
+        
+        .form-control::placeholder {
+            color: #9ca3af !important;
+        }
+        
+        select.form-control option {
+            background: #374151 !important;
+            color: #ffffff !important;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%) !important;
+            border: none !important;
+        }
+        
+        .btn-secondary {
+            background: rgba(107, 114, 128, 0.8) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: #ffffff !important;
+        }
+        
+        .page-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+
+    <!-- Botón hamburger -->
+    <button class="menu-toggle" id="menuToggle">
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </button>
+
+    <!-- Overlay para móviles -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">
+            <h1>SafeZone</h1>
+            <p>Sistema de Gestión Vial</p>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Navegación</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.inicio_html') }}" class="nav-link">
+                    Inicio
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Reportes</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.registro_html') }}" class="nav-link">
+                    Crear Nuevo Reporte
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Mi Cuenta</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.mis_reportes_html') }}" class="nav-link">
+                    Mis Reportes
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('auth.logout') }}" class="nav-link logout-link">
+                    Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content" id="mainContent">
+        <header class="header">
+            <div class="header-content">
+                <div class="page-breadcrumb">
+                    <span>Editar Reporte #{{ reporte.id }}</span>
+                </div>
+                <div class="user-info">
+                    <span>Bienvenido, {{ session.get('username', 'Invitado') }}</span>
+                    <div class="user-avatar"></div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="content-area">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <p class="flash-message flash-{{ category }}">{{ message }}</p> 
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+            
+            <div class="page-header">
+                <div class="header-badge">
+                    <span class="badge-text">Edición</span>
+                </div>
+                <h1 class="page-title">Editar Reporte #{{ reporte.id }}</h1>
+                <p class="page-subtitle">
+                    Modifica los detalles de tu reporte de anomalía vial. Los cambios se guardarán inmediatamente.
+                </p>
+                <div class="status-indicator {{ reporte.estado.lower().replace(' ', '_') }}">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Estado actual: {{ reporte.estado.title() }}</span>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <form action="{{ url_for('reports.actualizar_reporte', reporte_id=reporte.id) }}" method="POST" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Ubicación *</label>
+                            <input type="text" id="location" name="location" class="form-control" 
+                                   value="{{ reporte.ubicacion }}" required 
+                                   placeholder="Ej: Calle 123 con Carrera 45">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="zone_id">Barrio/Zona *</label>
+                            <select id="zone_id" name="zone_id" class="form-control" required>
+                                <option value="">Selecciona un barrio</option>
+                                
+                                <!-- ZONA NORTE -->
+                                <optgroup label="ZONA NORTE">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'norte' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- ZONA NORORIENTAL -->
+                                <optgroup label="ZONA NORORIENTAL">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'nororiente' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- ZONA CENTRO-NORTE -->
+                                <optgroup label="ZONA CENTRO-NORTE">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'centro-norte' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- ZONA CENTRO -->
+                                <optgroup label="ZONA CENTRO">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'centro' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- ZONA CENTRO-SUR -->
+                                <optgroup label="ZONA CENTRO-SUR">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'centro-sur' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- ZONA SUR -->
+                                <optgroup label="ZONA SUR">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'sur' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- ZONA OCCIDENTAL -->
+                                <optgroup label="ZONA OCCIDENTAL">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'occidente' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- URBANIZACIONES -->
+                                <optgroup label="URBANIZACIONES">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'urbanizacion' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- BARRIOS POPULARES -->
+                                <optgroup label="BARRIOS POPULARES">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'popular' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- ZONAS INDUSTRIALES -->
+                                <optgroup label="ZONAS INDUSTRIALES">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'industrial' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                
+                                <!-- CORREGIMIENTOS -->
+                                <optgroup label="CORREGIMIENTOS">
+                                    {% for zona in zonas %}
+                                        {% if zona.zona_geografica == 'corregimiento' %}
+                                            <option value="{{ zona.nombre_zona }}" {{ 'selected' if reporte.barrio == zona.nombre_zona else '' }}>
+                                                {{ zona.nombre_zona.title() }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tipo_anomalia_id">Tipo de Anomalía *</label>
+                            <select id="tipo_anomalia_id" name="tipo_anomalia_id" class="form-control" required>
+                                <option value="">Selecciona el tipo de anomalía</option>
+                                {% for tipo in tipos_anomalia %}
+                                <option value="{{ tipo.id }}" {{ 'selected' if reporte.id_tipo_anomalia == tipo.id else '' }}>
+                                    {{ tipo.nombre_anomalia }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="severity">Gravedad *</label>
+                            <select id="severity" name="severity" class="form-control" required>
+                                <option value="">Selecciona la gravedad</option>
+                                <option value="leve" {{ 'selected' if reporte.gravedad == 'leve' else '' }}>Leve</option>
+                                <option value="moderado" {{ 'selected' if reporte.gravedad == 'moderado' else '' }}>Moderado</option>
+                                <option value="severo" {{ 'selected' if reporte.gravedad == 'severo' else '' }}>Severo</option>
+                                <option value="critico" {{ 'selected' if reporte.gravedad == 'critico' else '' }}>Crítico</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="description">Descripción *</label>
+                        <textarea id="description" name="description" class="form-control" rows="8" required 
+                                  placeholder="Describe detalladamente la anomalía encontrada...">{{ reporte.descripcion }}</textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="additionalInfo">Información Adicional</label>
+                        <textarea id="additionalInfo" name="additionalInfo" class="form-control" rows="6" 
+                                  placeholder="Información adicional, observaciones, etc...">{{ reporte.info_adicional or '' }}</textarea>
+                    </div>
+
+
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <span class="btn-text">Actualizar Reporte</span>
+                        </button>
+                        <a href="{{ url_for('reports.mis_reportes_html') }}" class="btn btn-secondary">
+                            <span class="btn-text">Cancelar</span>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Script del menú hamburger -->
+    <script src="/static/js/menu.js"></script>
+</body>
+</html>

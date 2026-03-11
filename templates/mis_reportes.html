@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeZone - Mis Reportes</title>
+    <link rel="stylesheet" href="/static/CSS/mis_reportes.css">
+    <link rel="stylesheet" href="/static/CSS/menu.css">
+    <style>
+        /* Estilos para gravedad */
+        .gravedad-leve {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .gravedad-moderado {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .gravedad-severo {
+            background-color: #ffeaa7;
+            color: #d63031;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .gravedad-critico {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        
+        /* Estilos para estados */
+        .status-pendiente {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .status-en_proceso {
+            background-color: #cce5ff;
+            color: #004085;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .status-completado, .status-aprobado {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .status-rechazado {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        
+        /* Estilo para cuando no hay datos */
+        .no-data {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        /* Mejorar la tabla - fondo más oscuro */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(31, 41, 55, 0.8);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .report-table th {
+            background-color: rgba(99, 102, 241, 0.8);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .report-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+        }
+        
+        .report-table tr:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+        
+        /* Botones de acción */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%);
+            color: white;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        /* Estilos adicionales para consistencia */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            background-color: #6c5ce7;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        
+        .btn:hover {
+            background-color: #5a4fcf;
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+
+    <!-- Botón hamburger -->
+    <button class="menu-toggle" id="menuToggle">
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </button>
+
+    <!-- Overlay para móviles -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">
+            <h1>SafeZone</h1>
+            <p>Sistema de Gestión Vial</p>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Navegación</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.inicio_html') }}" class="nav-link">
+                    Inicio
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Reportes</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.registro_html') }}" class="nav-link">
+                    Crear Nuevo Reporte
+                </a>
+            </div>
+            {% if session.get('user_role') == 'admin' %}
+            <div class="nav-item">
+                <a href="{{ url_for('admin.panel_admin') }}" class="nav-link">
+                    Validación de Reportes
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Visualizaciones</div>
+            <div class="nav-item">
+                <a href="{{ url_for('visualizations.mapa_html') }}" class="nav-link">
+                    Mapa Interactivo
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('visualizations.estadisticas_html') }}" class="nav-link">
+                    Estadísticas
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Mi Cuenta</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.mis_reportes_html') }}" class="nav-link active">
+                    Mis Reportes
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('auth.logout') }}" class="nav-link logout-link">
+                    Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content" id="mainContent">
+        <header class="header">
+            <div class="header-content">
+                <div class="page-breadcrumb">
+                    <span>Mis Reportes</span>
+                </div>
+                <div class="user-info">
+                    <span>Bienvenido, {{ session.get('username', 'Invitado') }}</span>
+                    <div class="user-avatar"></div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="content-area">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <p class="flash-message flash-{{ category }}">{{ message }}</p> 
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+            
+            <div class="page-header">
+                <h1 class="page-title">Mis Reportes</h1>
+                <p class="page-subtitle">
+                    Historial completo de todos los reportes que has enviado al sistema.
+                </p>
+            </div>
+
+            {% if reportes %}
+            <div class="report-table-wrapper">
+                <div class="table-container">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Ubicación</th>
+                                <th>Zona</th>
+                                <th>Anomalía</th>
+                                <th>Gravedad</th>
+                                <th>Estado</th>
+                                <th>Descripción</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reporte in reportes %}
+                            <tr>
+                                <td>#{{ reporte.id }}</td>
+                                <td>{{ reporte.fecha_reporte.strftime('%Y-%m-%d %H:%M') if reporte.fecha_reporte else 'N/A' }}</td>
+                                <td>{{ reporte.ubicacion or 'N/A' }}</td>
+                                <td>{{ reporte.nombre_zona or 'N/A' }}</td>
+                                <td>{{ reporte.nombre_anomalia or 'N/A' }}</td>
+                                <td>
+                                    <span class="gravedad-{{ reporte.gravedad.lower() if reporte.gravedad else 'leve' }}">
+                                        {{ reporte.gravedad.capitalize() if reporte.gravedad else 'N/A' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-{{ reporte.estado.lower().replace(' ', '_') if reporte.estado else 'pendiente' }}">
+                                        {{ reporte.estado or 'Pendiente' }}
+                                    </span>
+                                </td>
+                                <td>{{ (reporte.descripcion[:50] + '...') if reporte.descripcion and reporte.descripcion|length > 50 else (reporte.descripcion or 'Sin descripción') }}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="{{ url_for('reports.editar_reporte_html', reporte_id=reporte.id) }}" 
+                                           class="btn-edit" title="Editar reporte">
+                                            ✏️ Editar
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <!-- Estado vacío -->
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <p class="no-reports">No has enviado ningún reporte</p>
+                <p class="empty-subtitle">Registra tu primer reporte</p>
+                <a href="{{ url_for('reports.registro_html') }}" class="btn">Registrar Reporte</a>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+    
+    <!-- Script del menú hamburger -->
+    <script src="/static/js/menu.js"></script>
+</body>
+</html>

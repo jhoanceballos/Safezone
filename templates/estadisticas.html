@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeZone - Estadísticas</title>
+  <link rel="stylesheet" href="/static/CSS/estadisticas.css">
+  <link rel="stylesheet" href="/static/CSS/menu.css">
+</head>
+<body>
+  <div class="animated-bg"></div>
+
+    <!-- Botón hamburger -->
+    <button class="menu-toggle" id="menuToggle">
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </button>
+
+    <!-- Overlay para móviles -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">
+            <h1>SafeZone</h1>
+            <p>Sistema de Gestión Vial</p>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Navegación</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.inicio_html') }}" class="nav-link">
+                    Inicio
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Reportes</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.registro_html') }}" class="nav-link">
+                    Crear Nuevo Reporte
+                </a>
+            </div>
+            {% if session.get('user_role') == 'admin' %}
+            <div class="nav-item">
+                <a href="{{ url_for('admin.panel_admin') }}" class="nav-link">
+                    Validación de Reportes
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Visualizaciones</div>
+            <div class="nav-item">
+                <a href="{{ url_for('visualizations.mapa_html') }}" class="nav-link">
+                    Mapa Interactivo
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('visualizations.estadisticas_html') }}" class="nav-link active">
+                    Estadísticas
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Mi Cuenta</div>
+            {% if session.get('user_role') != 'guest' %}
+            <div class="nav-item">
+                <a href="{{ url_for('reports.mis_reportes_html') }}" class="nav-link">
+                    Mis Reportes
+                </a>
+            </div>
+            {% endif %}
+            <div class="nav-item">
+                <a href="{{ url_for('auth.logout') }}" class="nav-link logout-link">
+                    Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content" id="mainContent">
+      
+        <header class="header">
+            <div class="header-content">
+                <div class="page-breadcrumb">
+                    <span>Estadísticas</span>
+                </div>
+                <div class="user-info">
+                    <span>Bienvenido, {{ session.get('username', 'Invitado') }}</span>
+                    <div class="user-avatar"></div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="content-area">
+            <div class="page-header">
+                <h1 class="page-title">Estadísticas del Sistema</h1>
+                <p class="page-subtitle">
+                    Dashboard con métricas y análisis de reportes del sistema.
+                </p>
+            </div>
+
+    <section class="dashboard-content">
+      <div class="dashboard-grid">
+        <!-- Tarjeta 1 -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h3 class="card-title">Reportes por mes</h3>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartReportesMes"></canvas>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2 -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h3 class="card-title">Severidad de daños</h3>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartSeveridad"></canvas>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3 -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h3 class="card-title">Evolución semanal</h3>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartEvolucion"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+        </div>
+    </main>
+ 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+async function cargarEstadisticas() {
+    try {
+        console.log('🔄 Cargando estadísticas...');
+        
+        const res = await fetch("/api/estadisticas");
+        
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        
+        const data = await res.json();
+        console.log('📊 Datos recibidos:', data);
+
+        // -----------------------------
+        // 1. Reportes por mes
+        // -----------------------------
+        const meses = data.reportes_mes?.map(item => item.mes) || [];
+        const totalMes = data.reportes_mes?.map(item => item.total) || [];
+
+        new Chart(document.getElementById("chartReportesMes"), {
+            type: "bar",
+            data: {
+                labels: meses,
+                datasets: [{
+                    label: "Reportes",
+                    data: totalMes,
+                    backgroundColor: "rgba(99, 102, 241, 0.8)",
+                    borderColor: "rgba(99, 102, 241, 1)",
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: 'white'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: 'white'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: 'white'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // -----------------------------
+        // 2. Severidad de daños (con colores y porcentajes)
+        // -----------------------------
+        const gravedad = data.severidad?.map(item => item.gravedad) || [];
+        const totalGravedad = data.severidad?.map(item => item.total) || [];
+
+        // Colores según severidad
+        const colores = {
+            "leve": "#22c55e",      // 🟢 Verde
+            "moderado": "#eab308",  // 🟡 Amarillo
+            "severo": "#f97316",    // 🟠 Naranja
+            "critico": "#ef4444"    // 🔴 Rojo
+        };
+
+        // Capitalizar primera letra para mostrar
+        const gravedadCapitalizada = gravedad.map(g => 
+            g.charAt(0).toUpperCase() + g.slice(1)
+        );
+
+        new Chart(document.getElementById("chartSeveridad"), {
+            type: "doughnut",
+            data: {
+                labels: gravedadCapitalizada,
+                datasets: [{
+                    data: totalGravedad,
+                    backgroundColor: gravedad.map(g => colores[g]),
+                    borderWidth: 3,
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    cutout: '60%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        top: 20,
+                        bottom: 60,
+                        left: 20,
+                        right: 20
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: 'white',
+                            padding: 15,
+                            usePointStyle: true,
+                            font: {
+                                size: 12
+                            },
+                            boxWidth: 12,
+                            boxHeight: 12
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const valor = context.raw;
+                                const porcentaje = ((valor / total) * 100).toFixed(1);
+                                return `${context.label}: ${valor} (${porcentaje}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // -----------------------------
+        // 3. Evolución semanal
+        // -----------------------------
+        const semanas = data.evolucion?.map(item => "Semana " + item.semana) || [];
+        const totalSemanal = data.evolucion?.map(item => item.total) || [];
+
+        new Chart(document.getElementById("chartEvolucion"), {
+            type: "line",
+            data: {
+                labels: semanas,
+                datasets: [{
+                    label: "Reportes",
+                    data: totalSemanal,
+                    borderColor: "rgba(245, 158, 11, 1)",
+                    backgroundColor: "rgba(245, 158, 11, 0.1)",
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: "rgba(245, 158, 11, 1)",
+                    pointBorderColor: "white",
+                    pointBorderWidth: 2,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: 'white'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: 'white'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: 'white'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        console.log('✅ Estadísticas cargadas exitosamente');
+        
+    } catch (error) {
+        console.error('❌ Error cargando estadísticas:', error);
+        
+        // Mostrar mensaje de error en las tarjetas
+        const cards = document.querySelectorAll('.chart-container');
+        cards.forEach(card => {
+            card.innerHTML = `
+                <div style="text-align: center; color: #ef4444; padding: 2rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+                    <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">Error cargando datos</div>
+                    <div style="font-size: 0.9rem; opacity: 0.7;">Verifica que la aplicación esté funcionando</div>
+                </div>
+            `;
+        });
+    }
+}
+
+// Cargar estadísticas cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', function() {
+    cargarEstadisticas();
+});
+</script>
+
+<!-- Script del menú hamburger -->
+<script src="/static/js/menu.js"></script>
+
+</body>
+</html>

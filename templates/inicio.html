@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeZone - Inicio</title>
+    <link rel="stylesheet" href="/static/CSS/inicio.css">
+    <link rel="stylesheet" href="/static/CSS/menu.css">
+</head>
+<body>
+    <div class="animated-bg"></div>
+
+    <!-- Botón hamburger -->
+    <button class="menu-toggle" id="menuToggle">
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </button>
+
+    <!-- Overlay para móviles -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">
+            <h1>SafeZone</h1>
+            <p>Sistema de Gestión Vial</p>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Navegación</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.inicio_html') }}" class="nav-link active">
+                    Inicio
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Reportes</div>
+            <div class="nav-item">
+                <a href="{{ url_for('reports.registro_html') }}" class="nav-link">
+                    Crear Nuevo Reporte
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Visualizaciones</div>
+            <div class="nav-item">
+                <a href="{{ url_for('visualizations.mapa_html') }}" class="nav-link">
+                    Mapa Interactivo
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('visualizations.estadisticas_html') }}" class="nav-link">
+                    Estadísticas
+                </a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Mi Cuenta</div>
+            {% if session.get('user_role') == 'user' %}
+            <div class="nav-item">
+                <a href="{{ url_for('reports.mis_reportes_html') }}" class="nav-link">
+                    Mis Reportes
+                </a>
+            </div>
+            {% endif %}
+            <div class="nav-item">
+                <a href="{{ url_for('auth.logout') }}" class="nav-link logout-link">
+                    Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content" id="mainContent">
+        <header class="header">
+            <div class="header-content">
+                <div class="page-breadcrumb">
+                    <span>Inicio</span>
+                </div>
+                <div class="user-info">
+                    <span>Bienvenido, {{ session.get('username', 'Usuario') }}</span>
+                    <div class="user-avatar"></div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="content-area">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <p class="flash-message flash-{{ category }}">{{ message }}</p> 
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+            
+            <!-- Hero Section -->
+            <section class="hero-section">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <h1 class="hero-title">Bienvenido a SafeZone</h1>
+                        <p class="hero-subtitle">
+                            Tu plataforma para reportar y gestionar anomalías viales. 
+                            Ayuda a mejorar la infraestructura de tu ciudad.
+                        </p>
+                        <div class="hero-buttons">
+                            <a href="{{ url_for('reports.registro_html') }}" class="btn btn-primary">
+                                Crear Reporte
+                            </a>
+                            <a href="{{ url_for('visualizations.mapa_html') }}" class="btn btn-secondary">
+                                Ver Mapa
+                            </a>
+                        </div>
+                    </div>
+                   

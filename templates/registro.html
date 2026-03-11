@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeZone - Registro de Usuario</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/inicio_sesion.css') }}"> 
+</head>
+
+<body>
+    <div class="animated-bg"></div>
+
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-container">
+            
+            <div id="registerContainer">
+                <div class="auth-header">
+                    <img src="{{ url_for('static', filename='img/create_a_purple_urba-removebg-preview (2).png') }}" class="auth-logo">
+                    <h1 class="auth-title">SafeZone</h1>
+                    <p class="auth-subtitle">Crea tu cuenta para empezar a reportar</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                    <p class="flash-message flash-{{ category }}">{{ message }}</p> 
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <form class="auth-form" id="registerForm" method="POST" action="{{ url_for('auth.register') }}">
+                    
+                    <div class="form-group">
+                        <label for="registerUsername">Nombre de Usuario</label>
+                        <input type="text" id="registerUsername" name="registerUsername" placeholder="Tu Nombre" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerEmail">Correo Electrónico</label>
+                        <input type="email" id="registerEmail" name="registerEmail" placeholder="ejemplo@correo.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="registerPassword">Contraseña</label>
+                        <input type="password" id="registerPassword" name="registerPassword" placeholder="••••••••" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <span>Registrarse</span>
+                    </button>
+                </form>
+
+                <div class="auth-toggle">
+                    <p>¿Ya tienes una cuenta?</p>
+                    <a href="{{ url_for('auth.login_html') }}" class="btn-text">Iniciar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
